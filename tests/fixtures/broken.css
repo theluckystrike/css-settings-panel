@@ -1,0 +1,33 @@
+/* @settings
+name: First Good
+id: first-good
+settings:
+  - id: good-one
+    title: Good one
+    type: class-toggle
+*/
+/* @settings
+name: Broken
+id: broken
+settings:
+  - id: bad
+    title: [unclosed
+    type: class-toggle
+*/
+/*! @settings
+name: Bang Block
+id: bang-block
+settings:
+  - id: bang-one
+    title: Bang one
+    type: variable-text
+    default: Inter
+    quotes: true
+  - id: mystery
+    title: Mystery
+    type: variable-sparkle
+  - id: note
+    title: Note
+    description: A slash star /* inside text is fine
+    type: info-text
+*/

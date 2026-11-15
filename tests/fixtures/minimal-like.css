@@ -1,0 +1,61 @@
+body { --x: 1; }
+/* @settings
+
+name: Minimal Like
+id: minimal-like
+settings:
+    -
+        id: interface
+        title: Interface
+        type: heading
+        level: 1
+        collapsed: true
+    -
+        id: colors
+        title: Colors
+        type: heading
+        level: 2
+        collapsed: true
+    -
+        id: accent
+        title: Accent color
+        type: variable-themed-color
+        format: hex
+        opacity: false
+        default-light: '#7d5bed'
+        default-dark: '#7d5bed'
+    -
+        id: fonts
+        title: Fonts
+        type: heading
+        level: 1
+        collapsed: false
+    -
+        id: line-width
+        title: Line width
+        description: Characters per line
+        type: variable-number-slider
+        default: 40
+        min: 10
+        max: 100
+        step: 1
+        format: rem
+    -
+        id: minimal-tab-text-color
+        title: Tab text
+        type: class-toggle
+        default: true
+        addCommand: true
+    -
+        id: img-grid
+        title: Image grid
+        type: class-select
+        allowEmpty: true
+        default: none
+        options:
+            - img-grid-a
+            -
+                label: Grid B
+                value: img-grid-b
+*/
+.minimal-tab-text-color { color: red; }

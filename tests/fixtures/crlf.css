@@ -1,0 +1,13 @@
+/* @settings
+
+name: Windows Snippet
+id: win-snippet
+settings:
+  -
+    id: win-color
+    title: Window color
+    type: variable-color
+    format: rgb
+    default: "#112233"
+*/
+body { color: var(--win-color); }

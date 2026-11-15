@@ -1,0 +1,49 @@
+[
+	{
+		"feature": "panel",
+		"caption": "The Reading Room snippet as one section with two headings, a toggle, a slider and colors.",
+		"note": "Reading room.md",
+		"eval": "(async () => { const w=ms=>new Promise(r=>setTimeout(r,ms));const a=app.vault.adapter;const d=app.vault.configDir+'/snippets';if(!(await a.exists(d)))await a.mkdir(d);await a.write(d+'/demo-theme.css',await a.read('CSS Settings Panel/demo-theme.css'));await app.customCss.requestLoadSnippets?.();await w(300);app.customCss.setCssEnabledStatus('demo-theme',true);await w(900);const p=app.plugins.plugins['css-settings-panel'];p.refresh();p.store={...p.store,values:{\"reading-room@@rr-wide\": true, \"reading-room@@rr-line-width\": 60, \"reading-room@@rr-accent@@light\": \"#c2410c\", \"reading-room@@rr-accent@@dark\": \"#fb923c\", \"reading-room@@rr-heading-style\": \"rr-headings-caps\"}};await p.saveStore();p.apply();p.store.meta.open={'reading-room':true};app.setting.open();app.setting.openTabById('css-settings-panel');await w(800);const g=[...document.querySelectorAll('.csp-section')].pop();g?.scrollIntoView();await w(400);return p.sections.length; })()",
+		"after": "(async () => { app.setting.close(); return 'ok'; })()"
+	},
+	{
+		"feature": "import",
+		"caption": "The import added the values of the old plugin and asks before it replaces a different value.",
+		"note": "Reading room.md",
+		"eval": "(async () => { const w=ms=>new Promise(r=>setTimeout(r,ms));const a=app.vault.adapter;const d=app.vault.configDir+'/snippets';if(!(await a.exists(d)))await a.mkdir(d);await a.write(d+'/demo-theme.css',await a.read('CSS Settings Panel/demo-theme.css'));await app.customCss.requestLoadSnippets?.();await w(300);app.customCss.setCssEnabledStatus('demo-theme',true);await w(900);const p=app.plugins.plugins['css-settings-panel'];p.refresh();p.store={...p.store,values:{\"reading-room@@rr-quote\": \"#2563eb\"}};await p.saveStore();p.apply();const sd=app.vault.configDir+'/plugins/obsidian-style-settings';if(!(await a.exists(sd)))await a.mkdir(sd);await a.write(sd+'/data.json',JSON.stringify({'reading-room@@rr-wide':true,'reading-room@@rr-quote':'#16a34a','reading-room@@rr-accent@@light':'#c2410c'}));const l=app.workspace.getMostRecentLeaf();await l.setViewState({type:'markdown',state:{file:l.view.file.path,mode:'preview'}});await w(700);await p.importFromStyleSettings();await w(700);return Object.keys(p.store.values).length; })()",
+		"after": "(async () => { document.querySelectorAll('.modal-close-button').forEach(b=>b.click()); return 'ok'; })()"
+	},
+	{
+		"feature": "errors",
+		"caption": "A block with bad YAML gives one error row, and the Reading Room block still loads.",
+		"note": "Reading room.md",
+		"eval": "(async () => { const w=ms=>new Promise(r=>setTimeout(r,ms));const a=app.vault.adapter;const d=app.vault.configDir+'/snippets';if(!(await a.exists(d)))await a.mkdir(d);await a.write(d+'/demo-theme.css',await a.read('CSS Settings Panel/demo-theme.css'));await app.customCss.requestLoadSnippets?.();await w(300);app.customCss.setCssEnabledStatus('demo-theme',true);await w(900);const p=app.plugins.plugins['css-settings-panel'];p.refresh();app.setting.open();app.setting.openTabById('css-settings-panel');await w(800);const h=[...document.querySelectorAll('.setting-item-heading, .setting-group-heading, h3, .setting-item-name')].find(e=>e.textContent.includes('Blocks with problems'));h?.scrollIntoView();await w(400);return p.errors.length; })()",
+		"after": "(async () => { app.setting.close(); return 'ok'; })()"
+	},
+	{
+		"feature": "pro",
+		"caption": "Two saved presets with apply, rename and delete, and the Pro status after a GitHub sign in.",
+		"note": "Reading room.md",
+		"eval": "(async () => { const w=ms=>new Promise(r=>setTimeout(r,ms));const a=app.vault.adapter;const d=app.vault.configDir+'/snippets';if(!(await a.exists(d)))await a.mkdir(d);await a.write(d+'/demo-theme.css',await a.read('CSS Settings Panel/demo-theme.css'));await app.customCss.requestLoadSnippets?.();await w(300);app.customCss.setCssEnabledStatus('demo-theme',true);await w(900);const p=app.plugins.plugins['css-settings-panel'];p.refresh();p.pro.opts.http = async () => ({ status: 200, json: { data: { viewer: { login: 'demo-reader' }, user: { sponsorshipForViewerAsSponsor: { isActive: true, isOneTimePayment: false, tier: { name: '$5 a month', monthlyPriceInCents: 500 } } } } } }); app.secretStorage.setSecret('css-settings-panel-github-token', 'gho_' + '0'.repeat(36)); await p.pro.refreshNow(); if (!p.pro.isPro()) throw new Error('pro off');p.store={...p.store,values:{\"reading-room@@rr-wide\": true, \"reading-room@@rr-line-width\": 60, \"reading-room@@rr-accent@@light\": \"#c2410c\", \"reading-room@@rr-accent@@dark\": \"#fb923c\", \"reading-room@@rr-heading-style\": \"rr-headings-caps\"}};await p.saveStore();p.apply();p.store.meta.presets=[{name:'Evening',values:{\"reading-room@@rr-wide\": true, \"reading-room@@rr-line-width\": 60, \"reading-room@@rr-accent@@light\": \"#c2410c\", \"reading-room@@rr-accent@@dark\": \"#fb923c\", \"reading-room@@rr-heading-style\": \"rr-headings-caps\"}},{name:'Plain',values:{}}];await p.saveStore();app.setting.open();app.setting.openTabById('css-settings-panel');await w(800);p.settingTab.changedOnly=true;p.settingTab.update();await w(600);const h=[...document.querySelectorAll('.setting-item-heading, .setting-group-heading, h3, .setting-item-name')].filter(e=>e.textContent.trim()==='Presets').pop();h?.scrollIntoView();await w(400);return p.store.meta.presets.length; })()",
+		"after": "(async () => { const p=app.plugins.plugins['css-settings-panel']; p.settingTab.changedOnly=false; app.setting.close(); p.pro.signOut(); return 'ok'; })()"
+	},
+	{
+		"feature": "css-settings-panel",
+		"caption": "A class toggle and an accent color change the look of a note at once.",
+		"frames": [
+			{
+				"note": "Reading room.md",
+				"eval": "(async () => { const w=ms=>new Promise(r=>setTimeout(r,ms));const a=app.vault.adapter;const d=app.vault.configDir+'/snippets';if(!(await a.exists(d)))await a.mkdir(d);await a.write(d+'/demo-theme.css',await a.read('CSS Settings Panel/demo-theme.css'));await app.customCss.requestLoadSnippets?.();await w(300);app.customCss.setCssEnabledStatus('demo-theme',true);await w(900);const p=app.plugins.plugins['css-settings-panel'];p.refresh();p.store={...p.store,values:{}};await p.saveStore();p.apply();const l=app.workspace.getMostRecentLeaf();await l.setViewState({type:'markdown',state:{file:l.view.file.path,mode:'preview'}});await w(700);return 0; })()",
+				"hold": 1400
+			},
+			{
+				"eval": "(async () => { const w=ms=>new Promise(r=>setTimeout(r,ms));const p=app.plugins.plugins['css-settings-panel'];p.store={...p.store,values:{\"reading-room@@rr-accent@@light\": \"#c2410c\", \"reading-room@@rr-accent@@dark\": \"#fb923c\", \"reading-room@@rr-quote\": \"#c2410c\"}};await p.saveStore();p.apply();await w(400);return 1; })()",
+				"hold": 1200
+			},
+			{
+				"eval": "(async () => { const w=ms=>new Promise(r=>setTimeout(r,ms));const p=app.plugins.plugins['css-settings-panel'];p.store={...p.store,values:{\"reading-room@@rr-accent@@light\": \"#15803d\", \"reading-room@@rr-accent@@dark\": \"#4ade80\", \"reading-room@@rr-quote\": \"#15803d\", \"reading-room@@rr-heading-style\": \"rr-headings-caps\", \"reading-room@@rr-wide\": true, \"reading-room@@rr-line-width\": 70}};await p.saveStore();p.apply();await w(400);return 2; })()",
+				"hold": 1800
+			}
+		]
+	}
+]

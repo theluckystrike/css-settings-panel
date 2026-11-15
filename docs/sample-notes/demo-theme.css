@@ -1,0 +1,75 @@
+/* @settings
+name: Reading Room
+id: reading-room
+settings:
+  - id: rr-layout
+    title: Layout
+    type: heading
+    level: 1
+    collapsed: false
+  - id: rr-wide
+    title: Wide lines
+    description: Use the full width of the pane for text.
+    type: class-toggle
+    addCommand: true
+  - id: rr-line-width
+    title: Line width
+    description: Width of the text when wide lines are on.
+    type: variable-number-slider
+    default: 48
+    min: 30
+    max: 90
+    step: 2
+    format: rem
+  - id: rr-colors
+    title: Colors
+    type: heading
+    level: 1
+    collapsed: false
+  - id: rr-accent
+    title: Heading accent
+    type: variable-themed-color
+    format: hex
+    default-light: '#7d5bed'
+    default-dark: '#a68af9'
+  - id: rr-quote
+    title: Quote bar
+    type: variable-color
+    format: rgb
+    opacity: true
+    default: '#7d5bed'
+  - id: rr-heading-style
+    title: Heading style
+    type: class-select
+    allowEmpty: true
+    default: none
+    options:
+      - label: Small caps
+        value: rr-headings-caps
+      - label: Underline
+        value: rr-headings-line
+*/
+/* @settings
+name: Old Snippet
+id: old-snippet
+settings:
+  - id: broken
+    title: [this list never closes
+    type: class-toggle
+*/
+body.rr-wide {
+	--file-line-width: var(--rr-line-width, 48rem);
+}
+.markdown-rendered h1,
+.markdown-rendered h2 {
+	color: var(--rr-accent, inherit);
+}
+.markdown-rendered blockquote {
+	border-inline-start-color: var(--rr-quote, var(--interactive-accent));
+}
+body.rr-headings-caps .markdown-rendered h2 {
+	font-variant: small-caps;
+}
+body.rr-headings-line .markdown-rendered h2 {
+	text-decoration: underline;
+}

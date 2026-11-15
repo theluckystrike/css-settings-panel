@@ -1,0 +1,38 @@
+/* @settings
+name: E2E Snippet
+id: csp-e2e
+settings:
+  - id: csp-e2e-wide
+    title: Wide lines
+    type: class-toggle
+    addCommand: true
+  - id: csp-e2e-accent
+    title: Accent
+    type: variable-color
+    format: hex
+    default: '#000000'
+*/
+/* @settings
+name: Broken Block
+id: csp-broken
+settings:
+  - id: x
+    title: [unclosed
+*/
+/*! @settings
+name: Second Block
+id: csp-second
+settings:
+  - id: csp-e2e-gap
+    title: Gap
+    type: variable-number
+    format: px
+    default: 4
+*/
+.csp-e2e-probe {
+	color: var(--csp-e2e-accent, rgb(0, 0, 255));
+	padding-left: var(--csp-e2e-gap, 1px);
+}
+body.csp-e2e-wide .csp-e2e-probe {
+	margin-left: 7px;
+}

@@ -1,0 +1,185 @@
+{
+ "slug": "css-settings-panel",
+ "module": "css-settings-panel/src/values",
+ "function": "colorVars",
+ "note": "Each case names its function in fn. colorVars, textValue and parseColor are in src/values.ts. resetSection and mergeImport are in src/store.ts. A name that starts with a number is the Free item of GO.md that it checks.",
+ "cases": [
+  {
+   "name": "3 hex stays hex",
+   "fn": "colorVars",
+   "args": [
+    "c",
+    "hex",
+    "#ff8000",
+    false
+   ],
+   "expected": [
+    [
+     "c",
+     "#ff8000"
+    ]
+   ]
+  },
+  {
+   "name": "3 rgb-values",
+   "fn": "colorVars",
+   "args": [
+    "c",
+    "rgb-values",
+    "#ff8000",
+    false
+   ],
+   "expected": [
+    [
+     "c",
+     "255, 128, 0"
+    ]
+   ]
+  },
+  {
+   "name": "3 rgb-split with opacity",
+   "fn": "colorVars",
+   "args": [
+    "c",
+    "rgb-split",
+    "rgba(255, 0, 0, 0.5)",
+    true
+   ],
+   "expected": [
+    [
+     "c-r",
+     "255"
+    ],
+    [
+     "c-g",
+     "0"
+    ],
+    [
+     "c-b",
+     "0"
+    ],
+    [
+     "c-a",
+     "0.5"
+    ]
+   ]
+  },
+  {
+   "name": "3 hsl-split-decimal",
+   "fn": "colorVars",
+   "args": [
+    "c",
+    "hsl-split-decimal",
+    "#ff8000",
+    false
+   ],
+   "expected": [
+    [
+     "c-h",
+     "30.12"
+    ],
+    [
+     "c-s",
+     "1"
+    ],
+    [
+     "c-l",
+     "0.5"
+    ]
+   ]
+  },
+  {
+   "name": "5 var(--x) as a color (issue 159)",
+   "fn": "colorVars",
+   "args": [
+    "c",
+    "hex",
+    "var(--text-accent)",
+    false
+   ],
+   "expected": [
+    [
+     "c",
+     "var(--text-accent)"
+    ]
+   ]
+  },
+  {
+   "name": "8 a bad color gives null and skips only itself",
+   "fn": "colorVars",
+   "args": [
+    "c",
+    "hex",
+    "#zzzzzz",
+    false
+   ],
+   "expected": null
+  },
+  {
+   "name": "3 quoted text",
+   "fn": "textValue",
+   "args": [
+    "Inter",
+    true
+   ],
+   "expected": "'Inter'"
+  },
+  {
+   "name": "3 empty quoted text",
+   "fn": "textValue",
+   "args": [
+    "\"\"",
+    true
+   ],
+   "expected": ""
+  },
+  {
+   "name": "3 text cannot end the rule",
+   "fn": "textValue",
+   "args": [
+    "red; } body {",
+    false
+   ],
+   "expected": "red  body "
+  },
+  {
+   "name": "5 reset section keeps other sections",
+   "fn": "resetSection",
+   "args": [
+    {
+     "a@@x": 1,
+     "ab@@x": 2,
+     "b@@x": 3
+    },
+    "a"
+   ],
+   "expected": {
+    "ab@@x": 2,
+    "b@@x": 3
+   }
+  },
+  {
+   "name": "7 import adds only missing keys",
+   "fn": "mergeImport",
+   "args": [
+    {
+     "a@@x": "mine"
+    },
+    {
+     "a@@x": "theirs",
+     "a@@y": true
+    },
+    false
+   ],
+   "expected": {
+    "values": {
+     "a@@x": "mine",
+     "a@@y": true
+    },
+    "added": 1,
+    "replaced": 0,
+    "same": 0
+   }
+  }
+ ]
+}

@@ -1,0 +1,23 @@
+/* Styles for CSS Settings Panel. Obsidian loads this file while the plugin is enabled. */
+.csp-heading .setting-item-name {
+	font-weight: var(--font-semibold);
+}
+
+.csp-depth-1 {
+	padding-inline-start: var(--size-4-4);
+}
+
+.csp-depth-2 {
+	padding-inline-start: var(--size-4-8);
+}
+
+.csp-depth-3,
+.csp-depth-4,
+.csp-depth-5,
+.csp-depth-6 {
+	padding-inline-start: var(--size-4-12);
+}
+
+.csp-bad-value .setting-item-name {
+	color: var(--text-error);
+}

@@ -1,5 +1,5 @@
 import { PluginSettingTab, Setting, getLanguage, type App, type SettingDefinition, type SettingDefinitionItem } from 'obsidian';
-import { sponsorsSettingItems } from './license/github-obsidian';
+import { sponsorsSettingItems, proNoticeKind, renderProValueCard } from './license/github-obsidian';
 import { PRO_UI, isPro, proNotice } from './pro';
 import { buildTree, localTitle, type CssSetting, type Section, type TreeNode } from './parse';
 import { isChanged, isVarRef, key, parseColor, selectOptions, shown, toHex } from './values';
@@ -156,6 +156,7 @@ export class CssSettingsPanelSettingTab extends PluginSettingTab {
 			items.push({ type: 'group', heading: sec.name, cls: 'csp-section', items: rows });
 		}
 		items.push({ type: 'group', heading: 'Presets', items: this.presetItems() });
+		items.push({ name: 'Pro catalog value', visible: () => !p.pro || proNoticeKind(p.pro) === 'pitch', render: (setting: Setting) => { setting.settingEl.empty(); renderProValueCard(setting.settingEl, { pluginId: 'css-settings-panel', surface: 'settings', detail: PRO_UI.proSummary }); } });
 		if (p.pro) items.push(...sponsorsSettingItems(p.pro, PRO_UI));
 		return items;
 	}

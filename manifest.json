@@ -1,7 +1,7 @@
 {
 	"id": "css-settings-panel",
 	"name": "CSS Settings Panel",
-	"version": "1.0.1",
+	"version": "1.0.2",
 	"minAppVersion": "1.13.4",
 	"description": "Adjust theme and snippet settings from their settings blocks, in the Style Settings format you already use.",
 	"author": "Michael Lip",

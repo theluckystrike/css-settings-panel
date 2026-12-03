@@ -1,6 +1,6 @@
 {
 	"name": "css-settings-panel",
-	"version": "1.0.2",
+	"version": "1.0.3",
 	"private": true,
 	"description": "Adjust theme and snippet settings from their settings blocks, in the Style Settings format you already use.",
 	"main": "main.js",

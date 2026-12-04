@@ -156,7 +156,23 @@ export class CssSettingsPanelSettingTab extends PluginSettingTab {
 			items.push({ type: 'group', heading: sec.name, cls: 'csp-section', items: rows });
 		}
 		items.push({ type: 'group', heading: 'Presets', items: this.presetItems() });
-		items.push({ name: 'Pro catalog value', visible: () => !p.pro || proNoticeKind(p.pro) === 'pitch', render: (setting: Setting) => { setting.settingEl.empty(); renderProValueCard(setting.settingEl, { pluginId: 'css-settings-panel', surface: 'settings', detail: PRO_UI.proSummary }); } });
+		items.push({
+			name: 'Pro catalog value',
+			visible: () => !p.pro || proNoticeKind(p.pro) === 'pitch',
+			render: (setting: Setting) => {
+				setting.settingEl.empty();
+				renderProValueCard(setting.settingEl, {
+					pluginId: 'css-settings-panel',
+					surface: 'settings',
+					detail: PRO_UI.proSummary,
+					proFeatures: [
+						'Save, rename, and switch full CSS presets',
+						'Export and import settings as JSON with undo history',
+						'Live search, changed-only filter, and color gradients',
+					],
+				});
+			},
+		});
 		if (p.pro) items.push(...sponsorsSettingItems(p.pro, PRO_UI));
 		return items;
 	}

@@ -61,16 +61,19 @@ function isObj(v: unknown): v is Record<string, unknown> {
 
 /** Gives the body of each @settings block in one sheet, in order. */
 export function blocksOf(text: string): string[] {
+	if (typeof text !== 'string' || !text) return [];
+	const clean = text.replace(/^\uFEFF/, '');
 	const re = new RegExp(SETTINGS_SOURCE, 'g');
 	const out: string[] = [];
 	let m: RegExpExecArray | null;
-	while ((m = re.exec(text)) !== null) out.push(m[1] ?? '');
+	while ((m = re.exec(clean)) !== null) out.push(m[1] ?? '');
 	return out;
 }
 
 /** CRLF and CR become LF. Tabs become the indent of the block, as Style Settings does (detect-indent). */
 export function normalizeYaml(body: string): string {
-	const lf = body.replace(/\r\n?/g, '\n').trim();
+	if (typeof body !== 'string') return '';
+	const lf = body.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n').trim();
 	const spaced = /^( +)\S/m.exec(lf);
 	const indent = spaced?.[1] ?? '    ';
 	return lf.replace(/\t/g, indent);
@@ -155,7 +158,9 @@ export function parseSheet(sheet: Sheet, yaml: YamlParser): ParseResult {
 export function parseSheets(sheets: Sheet[], yaml: YamlParser): ParseResult {
 	const byId = new Map<string, Section>();
 	const errors: ParseError[] = [];
+	if (!Array.isArray(sheets)) return { sections: [], errors };
 	for (const sheet of sheets) {
+		if (!sheet || typeof sheet.text !== 'string') continue;
 		const r = parseSheet(sheet, yaml);
 		errors.push(...r.errors);
 		for (const sec of r.sections) {
@@ -194,8 +199,10 @@ export function headingLevel(s: CssSetting): number {
  */
 export function buildTree(settings: CssSetting[]): TreeNode[] {
 	const root: TreeNode[] = [];
+	if (!Array.isArray(settings)) return root;
 	const stack: { level: number; node: TreeNode }[] = [];
 	for (const s of settings) {
+		if (!s || typeof s !== 'object') continue;
 		const node: TreeNode = { setting: s, children: [] };
 		if (s.type === 'heading') {
 			const level = headingLevel(s);
@@ -211,8 +218,11 @@ export function buildTree(settings: CssSetting[]): TreeNode[] {
 
 /** Title in the language of the app (title.xx), else the plain title. */
 export function localTitle(s: Record<string, unknown>, lang: string, key: 'title' | 'description' = 'title'): string | undefined {
-	const local = s[`${key}.${lang}`];
-	if (typeof local === 'string' && local) return local;
+	if (!s || typeof s !== 'object') return undefined;
+	if (typeof lang === 'string' && lang.trim()) {
+		const local = s[`${key}.${lang.trim()}`];
+		if (typeof local === 'string' && local) return local;
+	}
 	const plain = s[key];
 	return typeof plain === 'string' ? plain : undefined;
 }

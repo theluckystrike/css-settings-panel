@@ -77,7 +77,7 @@ export function rgbToHsl(r: number, g: number, b: number): [number, number, numb
 /** Parses hex, rgb(), rgba(), hsl() and hsla(), with commas or spaces. Gives null for anything else. */
 export function parseColor(input: unknown): Rgba | null {
 	if (typeof input !== 'string') return null;
-	const s = input.trim().toLowerCase();
+	const s = input.replace(/^\uFEFF/, '').trim().toLowerCase();
 	if (/nan/.test(s)) return null;
 	const hex = /^#([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/.exec(s);
 	if (hex) {
@@ -90,15 +90,18 @@ export function parseColor(input: unknown): Rgba | null {
 	if (!fn) return null;
 	const parts = fn[2]!.replace(/\//g, ' / ').split(/[\s,]+/).filter((p) => p && p !== '/');
 	if (parts.length !== 3 && parts.length !== 4) return null;
-	if (!parts.every((p) => /^-?[\d.]+(%|deg|turn|rad)?$/.test(p))) return null;
+	if (!parts.every((p) => /^-?(?:\d+\.?\d*|\.\d+)(%|deg|turn|rad)?$/.test(p))) return null;
 	const a = parts[3] !== undefined ? clamp(num(parts[3], 1), 0, 1) : 1;
+	if (!Number.isFinite(a)) return null;
 	if (fn[1]!.startsWith('rgb')) {
 		const [r, g, b] = parts.slice(0, 3).map((p) => clamp(num(p, 255), 0, 255)) as [number, number, number];
+		if (!Number.isFinite(r) || !Number.isFinite(g) || !Number.isFinite(b)) return null;
 		return { r, g, b, a };
 	}
 	const h = hue(parts[0]!);
 	const sat = clamp(parseFloat(parts[1]!) / 100, 0, 1);
 	const lig = clamp(parseFloat(parts[2]!) / 100, 0, 1);
+	if (!Number.isFinite(h) || !Number.isFinite(sat) || !Number.isFinite(lig)) return null;
 	const [r, g, b] = hslToRgb(h, sat, lig);
 	return { r, g, b, a };
 }
@@ -118,6 +121,7 @@ export function toHex(c: Rgba, opacity: boolean): string {
 
 /** True for a value such as var(--text-accent). Passed through as is for hex, rgb and hsl (issue 159 of Style Settings). */
 export function isVarRef(v: string): boolean {
+	if (typeof v !== 'string') return false;
 	return /^var\(--[A-Za-z0-9_-]+(\s*,[^;{}<>]*)?\)$/.test(v.trim());
 }
 
@@ -168,7 +172,8 @@ export function colorVars(id: string, format: unknown, value: string, opacity: b
 
 /** Removes text that could end a declaration or a rule. */
 export function cleanText(v: string): string {
-	return v.replace(/[;<>{}\\\r\n]/g, '');
+	if (typeof v !== 'string') return '';
+	return v.replace(/^\uFEFF/, '').replace(/[;<>{}\\\r\n]/g, '');
 }
 
 /** The value of a variable-text or variable-select. With quotes, the value is put in single quotes; "" gives an empty value. */
@@ -219,13 +224,14 @@ function gradient(sec: Section, s: CssSetting, vars: Record<string, string>): vo
 	const from = typeof s.from === 'string' ? s.from : '';
 	const to = typeof s.to === 'string' ? s.to : '';
 	const step = Number(s.step);
-	const pad = Number.isInteger(Number(s.pad)) ? Number(s.pad) : 0;
+	const rawPad = Number(s.pad);
+	const pad = Number.isInteger(rawPad) && rawPad >= 0 ? Math.min(rawPad, 6) : 0;
 	const fmt = s.format === 'rgb' || s.format === 'hsl' ? s.format : 'hex';
 	const fromVal = vars[from];
 	const toVal = vars[to] ?? sec.settings.find((x) => x.id === to)?.default;
 	const a = parseColor(fromVal ?? sec.settings.find((x) => x.id === from)?.default);
 	const b = parseColor(toVal);
-	if (!a || !b || !(step > 0) || !safeName(s.id)) return;
+	if (!a || !b || !Number.isFinite(step) || !(step > 0) || !safeName(s.id)) return;
 	for (let i = 0; i <= 100; i += step) {
 		const t = i / 100;
 		const c: Rgba = { r: a.r + (b.r - a.r) * t, g: a.g + (b.g - a.g) * t, b: a.b + (b.b - a.b) * t, a: a.a + (b.a - a.a) * t };
@@ -242,10 +248,13 @@ export function compute(sections: Section[], values: Values, opts: ComputeOption
 	const vars: Record<string, string> = {};
 	const classes = new Set<string>();
 	const problems: string[] = [];
-	for (const sec of sections) {
+	const safeSections: Section[] = Array.isArray(sections) ? sections : [];
+	const safeValues: Values = values && typeof values === 'object' && !Array.isArray(values) ? values : {};
+	for (const sec of safeSections) {
+		if (!sec || !Array.isArray(sec.settings)) continue;
 		for (const s of sec.settings) {
 			const k = key(sec.id, s.id);
-			const v = values[k];
+			const v = safeValues[k];
 			const has = v !== undefined && v !== null;
 			switch (s.type) {
 				case 'class-toggle': {
@@ -304,7 +313,7 @@ export function compute(sections: Section[], values: Values, opts: ComputeOption
 				case 'variable-themed-color': {
 					if (!safeName(s.id)) break;
 					const mk = key(sec.id, s.id, opts.dark ? 'dark' : 'light');
-					const tv = values[mk];
+					const tv = safeValues[mk];
 					if (tv === undefined || tv === null) break;
 					const out = typeof tv === 'string' ? colorVars(s.id, s.format, tv, s.opacity === true) : null;
 					if (!out) {

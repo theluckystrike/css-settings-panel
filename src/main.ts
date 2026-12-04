@@ -92,9 +92,20 @@ export default class CssSettingsPanelPlugin extends Plugin {
 	}
 
 	onunload(): void {
-		if (this.parseTimer !== null) window.clearTimeout(this.parseTimer);
+		if (this.parseTimer !== null) {
+			window.clearTimeout(this.parseTimer);
+			this.parseTimer = null;
+		}
 		this.clearApplied();
 		this.applied.clear();
+		this.toggleCommands.clear();
+		this.sections = [];
+		this.errors = [];
+		this.rivals = [];
+		this.problems = [];
+		this.undo = [];
+		this.pro = null;
+		this.settingTab = null;
 		resetPro();
 	}
 
@@ -164,7 +175,7 @@ export default class CssSettingsPanelPlugin extends Plugin {
 
 	private clearDoc(doc: Document): void {
 		const st = this.applied.get(doc);
-		if (!st) return;
+		if (!st || !doc?.body) return;
 		for (const v of st.vars) doc.body.style.removeProperty(`--${v}`);
 		for (const c of st.classes) doc.body.removeClass(c);
 		st.vars.clear();

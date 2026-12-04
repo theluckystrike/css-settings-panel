@@ -79,7 +79,7 @@ export interface MergeResult {
  * are added. With overwrite, imported values replace the saved ones. Keys that are not in the import stay.
  */
 export function mergeImport(current: Values, imported: unknown, overwrite: boolean): MergeResult {
-	const out: Values = { ...current };
+	const out: Values = isObj(current) ? { ...current } : {};
 	let added = 0;
 	let replaced = 0;
 	let same = 0;
@@ -99,8 +99,9 @@ export function mergeImport(current: Values, imported: unknown, overwrite: boole
 
 /** Counts the imported keys that would replace a different saved value. */
 export function conflicts(current: Values, imported: unknown): number {
+	const base = isObj(current) ? current : {};
 	let n = 0;
-	for (const [k, v] of Object.entries(cleanValues(imported))) if (isSettingValue(v) && k in current && current[k] !== v) n++;
+	for (const [k, v] of Object.entries(cleanValues(imported))) if (isSettingValue(v) && k in base && base[k] !== v) n++;
 	return n;
 }
 
@@ -141,33 +142,41 @@ export function pushUndo(list: UndoEntry[], entry: UndoEntry): UndoEntry[] {
 
 /** Saves a preset. A preset with the same name is replaced. */
 export function savePreset(presets: Preset[], name: string, values: Values): Preset[] {
+	const list = Array.isArray(presets) ? presets : [];
+	if (typeof name !== 'string') return list;
 	const n = name.trim().slice(0, 80);
-	if (!n) return presets;
-	const rest = presets.filter((p) => p.name !== n);
-	return [...rest, { name: n, values: { ...values } }].slice(-MAX_PRESETS);
+	if (!n) return list;
+	const rest = list.filter((p) => p.name !== n);
+	return [...rest, { name: n, values: isObj(values) ? { ...values } : {} }].slice(-MAX_PRESETS);
 }
 
 export function renamePreset(presets: Preset[], from: string, to: string): Preset[] {
+	const list = Array.isArray(presets) ? presets : [];
+	if (typeof from !== 'string' || typeof to !== 'string') return list;
 	const n = to.trim().slice(0, 80);
-	if (!n || presets.some((p) => p.name === n)) return presets;
-	return presets.map((p) => (p.name === from ? { ...p, name: n } : p));
+	if (!n || list.some((p) => p.name === n)) return list;
+	return list.map((p) => (p.name === from ? { ...p, name: n } : p));
 }
 
 export function deletePreset(presets: Preset[], name: string): Preset[] {
+	if (!Array.isArray(presets)) return [];
 	return presets.filter((p) => p.name !== name);
 }
 
 /** The JSON text of an export. Values only. */
 export function exportJson(values: Values): string {
 	const out: Values = {};
-	for (const k of Object.keys(values).sort()) if (isSettingValue(values[k])) out[k] = values[k];
+	if (isObj(values)) {
+		for (const k of Object.keys(values).sort()) if (isSettingValue(values[k])) out[k] = values[k];
+	}
 	return JSON.stringify(out, null, 2);
 }
 
 /** Parses import text. Gives null when it is not a JSON map. */
 export function parseImport(text: string): Record<string, unknown> | null {
+	if (typeof text !== 'string') return null;
 	try {
-		const v = JSON.parse(text) as unknown;
+		const v = JSON.parse(text.replace(/^\uFEFF/, '')) as unknown;
 		return isObj(v) ? v : null;
 	} catch {
 		return null;

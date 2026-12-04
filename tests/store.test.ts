@@ -125,3 +125,17 @@ describe('R05 falsy saved values', () => {
 		expect(toData(loadStore(raw))).toMatchObject(raw);
 	});
 });
+
+describe('defensive store edge cases', () => {
+	it('parses UTF-8 BOM JSON imports and guards null/non-object inputs', () => {
+		expect(parseImport('\uFEFF{"a@@b": 42}')).toEqual({ 'a@@b': 42 });
+		expect(parseImport(null as unknown as string)).toBeNull();
+		expect(exportJson(null as unknown as Record<string, unknown>)).toBe('{}');
+		expect(mergeImport(null as unknown as Record<string, unknown>, { 'a@@b': 1 }, false).values).toEqual({ 'a@@b': 1 });
+		expect(conflicts(null as unknown as Record<string, unknown>, { 'a@@b': 1 })).toBe(0);
+		expect(savePreset(null as unknown as [], 'P', { 'a@@b': 1 })).toEqual([{ name: 'P', values: { 'a@@b': 1 } }]);
+		expect(savePreset([], null as unknown as string, {})).toEqual([]);
+		expect(renamePreset(null as unknown as [], 'A', 'B')).toEqual([]);
+		expect(deletePreset(null as unknown as [], 'A')).toEqual([]);
+	});
+});

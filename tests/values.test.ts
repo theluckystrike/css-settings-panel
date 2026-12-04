@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { CssSetting, Section } from '../src/parse';
-import { colorVars, compute, ownedClasses, parseColor, textValue } from '../src/values';
+import { cleanText, colorVars, compute, ownedClasses, parseColor, textValue } from '../src/values';
 
 const S = (settings: Partial<CssSetting>[], id = 'sec'): Section => ({ id, name: id, collapsed: false, source: 't', settings: settings as CssSetting[] });
 const light = { dark: false, pro: false };
@@ -152,5 +152,20 @@ describe('colors', () => {
 		expect(pro['grad-0']).toBe('#000000');
 		expect(pro['grad-100']).toBe('#ffffff');
 		expect(pro['grad-50']).toBe('#808080');
+	});
+	it('rejects dot-only NaN colors, strips BOM, and guards non-finite gradient steps', () => {
+		expect(parseColor('rgb(., 0, 0)')).toBeNull();
+		expect(parseColor('hsl(-., 50%, 50%)')).toBeNull();
+		expect(parseColor('\uFEFF#112233')).toEqual({ r: 17, g: 34, b: 51, a: 1 });
+		expect(cleanText('\uFEFFabc;}\r\n')).toBe('abc');
+		expect(cleanText(null as unknown as string)).toBe('');
+		const sec = S([
+			{ id: 'from', type: 'variable-color', title: 'F', format: 'hex' },
+			{ id: 'to', type: 'variable-color', title: 'T', format: 'hex' },
+			{ id: 'grad', type: 'color-gradient', title: 'G', from: 'from', to: 'to', step: Number.POSITIVE_INFINITY, pad: -3, format: 'hex' },
+		]);
+		const res = compute([sec], { 'sec@@from': '#000000', 'sec@@to': '#ffffff' }, { dark: false, pro: true });
+		expect(res.vars['grad-0']).toBeUndefined();
+		expect(compute(null as unknown as [], null as unknown as Record<string, unknown>, light)).toEqual({ vars: {}, classes: [], problems: [] });
 	});
 });

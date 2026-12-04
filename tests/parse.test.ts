@@ -182,3 +182,17 @@ describe('R13 large blocks', () => {
 		expect(r.sections[0]!.settings).toHaveLength(266);
 	});
 });
+
+describe('defensive parse edge cases', () => {
+	it('handles UTF-8 BOM, CRLF, and null or invalid inputs without throwing', () => {
+		const bomCss = '\uFEFF/* @settings\r\nname: BOM Theme\r\nid: bom\r\nsettings:\r\n  - id: wide\r\n    title: Wide\r\n    type: class-toggle\r\n*/';
+		expect(blocksOf(bomCss)).toHaveLength(1);
+		expect(blocksOf(null as unknown as string)).toEqual([]);
+		expect(normalizeYaml('\uFEFFname: A\r\nid: a')).toBe('name: A\nid: a');
+		expect(normalizeYaml(null as unknown as string)).toBe('');
+		expect(parseSheets(null as unknown as [], yaml)).toEqual({ sections: [], errors: [] });
+		expect(buildTree(null as unknown as [])).toEqual([]);
+		expect(localTitle(null as unknown as Record<string, unknown>, 'de')).toBeUndefined();
+		expect(localTitle({ title: 'Fallback' }, '   ')).toBe('Fallback');
+	});
+});

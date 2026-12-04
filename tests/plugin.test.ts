@@ -368,6 +368,12 @@ describe('D4 popout windows', () => {
 			expect(d.body.classList.contains('demo-wide')).toBe(false);
 			expect(d.body.style.getPropertyValue('--demo-accent')).toBe('');
 		}
+		expect(plugin.sections).toEqual([]);
+		expect(plugin.errors).toEqual([]);
+		expect(plugin.undo).toEqual([]);
+		expect(plugin.pro).toBeNull();
+		expect(plugin.settingTab).toBeNull();
+		expect(() => plugin.onunload()).not.toThrow();
 	});
 	it('a focused popout does not take the values of the main window', async () => {
 		const { plugin } = await setup({}, { 'demo@@demo-accent': '#ff0000' });
